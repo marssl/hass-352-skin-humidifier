@@ -1,0 +1,7 @@
+type: humidifier
+entity: humidifier.replace_with_h70_entity
+name: 加湿器控制
+features:
+  - type: humidifier-toggle
+  - type: humidifier-modes
+    style: dropdown
