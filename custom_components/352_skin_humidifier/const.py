@@ -1,27 +1,15 @@
-"""352 skin humidifier consts."""
-from enum import IntEnum, StrEnum
+"""Constants for the 352 Skin humidifier."""
 
+from datetime import timedelta
 
-class HumidifierConf(StrEnum):
-    """352 skin humidifier entity config."""
+DOMAIN = "352_skin_humidifier"
+NAME = "352 Skin Humidifier"
+POLL_INTERVAL = timedelta(seconds=30)
 
-    NAME = "name"
-    DEVICE_ID = "device_id"
-    TOKEN = "token"
-
-
-class HumidifierMode(StrEnum):
-    """352 skin humidifier mode."""
-
-    AUTO = "auto"
-    COMFORT = "comfort"
-    SLEEP = "sleep"
-    HUMIDITY_FIRST = "Humidity First"
-    WIND_SPEED_FIRST = "Wind Speed First"
-
-
-class HumidityLimit(IntEnum):
-    """Humidity limit of the 352 skin humidifier."""
-
-    MIN = 30
-    MAX = 85
+MODE_BY_VALUE = {
+    1: "auto",
+    2: "comfort",
+    3: "sleep",
+    4: "humidity_first",
+    5: "wind_speed_first",
+}

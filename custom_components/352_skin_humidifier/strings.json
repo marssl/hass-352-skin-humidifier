@@ -1,0 +1,72 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to a 352 Skin humidifier",
+        "description": "Enter the device ID and an authorized 352 cloud token. Enter the token without the Token prefix.",
+        "data": {
+          "device_id": "Device ID",
+          "token": "352 cloud token"
+        }
+      },
+      "reconfigure": {
+        "title": "Replace cloud token",
+        "description": "Enter a new authorized token for this device.",
+        "data": {
+          "token": "New 352 cloud token"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Reconnect to 352 cloud",
+        "description": "The cloud rejected access. Enter a valid token for this device.",
+        "data": {
+          "token": "New 352 cloud token"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "Enter a valid device ID.",
+      "invalid_token": "Enter the token without the Token prefix or internal spaces.",
+      "invalid_auth": "352 cloud rejected the token or access to this device.",
+      "cannot_connect": "Could not connect to 352 cloud. Try again later.",
+      "device_not_found": "352 cloud could not find this device. Check the ID and your access.",
+      "unexpected_response": "352 cloud did not return usable Skin humidifier data. Check the model and whether the device is online."
+    },
+    "abort": {
+      "already_configured": "This device is already configured."
+    }
+  },
+  "device": {
+    "skin": {
+      "name": "352 Skin Humidifier"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "Power state"
+      }
+    },
+    "sensor": {
+      "current_humidity": {
+        "name": "Current humidity"
+      },
+      "target_humidity": {
+        "name": "Target humidity"
+      },
+      "temperature": {
+        "name": "Room temperature"
+      },
+      "mode": {
+        "name": "Work mode",
+        "state": {
+          "auto": "Auto",
+          "comfort": "Comfort",
+          "sleep": "Sleep",
+          "humidity_first": "Humidity first",
+          "wind_speed_first": "Wind speed first"
+        }
+      }
+    }
+  }
+}

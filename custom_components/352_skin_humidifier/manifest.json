@@ -1,9 +1,10 @@
 {
   "domain": "352_skin_humidifier",
   "name": "352 Skin Humidifier",
-  "codeowners": ["@jzhangdev"],
-  "integration_type": "humidifier",
+  "codeowners": [],
+  "config_flow": true,
+  "documentation": "https://github.com/jzhangdev/hass-352-skin-humidifier",
+  "integration_type": "device",
   "iot_class": "cloud_polling",
-  "version": "0.0.1",
-  "loggers": ["352_skin_humidifier"]
+  "version": "0.1.0"
 }

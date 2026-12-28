@@ -167,3 +167,4 @@ cython_debug/
 n
 
 .DS_Store
+/.lab/

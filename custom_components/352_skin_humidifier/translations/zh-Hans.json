@@ -1,0 +1,72 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "连接 352 Skin 加湿器",
+        "description": "填写设备 ID 和有权访问该设备的 352 云端令牌。令牌无需带 Token 前缀。",
+        "data": {
+          "device_id": "设备 ID",
+          "token": "352 云端令牌"
+        }
+      },
+      "reconfigure": {
+        "title": "更换云端令牌",
+        "description": "填写可访问当前设备的新令牌。",
+        "data": {
+          "token": "新的 352 云端令牌"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新连接 352 云端",
+        "description": "云端拒绝了访问请求。请填写可访问当前设备的有效令牌。",
+        "data": {
+          "token": "新的 352 云端令牌"
+        }
+      }
+    },
+    "error": {
+      "invalid_device_id": "请输入有效的设备 ID。",
+      "invalid_token": "请输入令牌原文，去掉 Token 前缀和内部空格。",
+      "invalid_auth": "352 云端拒绝了该令牌或设备访问权限。",
+      "cannot_connect": "暂时无法连接 352 云端，请稍后重试。",
+      "device_not_found": "352 云端未找到设备，请检查设备 ID 和访问权限。",
+      "unexpected_response": "352 云端未返回可用的 Skin 加湿器数据，请检查型号及设备联网状态。"
+    },
+    "abort": {
+      "already_configured": "这台设备已添加。"
+    }
+  },
+  "device": {
+    "skin": {
+      "name": "352 Skin 加湿器"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "power": {
+        "name": "电源状态"
+      }
+    },
+    "sensor": {
+      "current_humidity": {
+        "name": "当前湿度"
+      },
+      "target_humidity": {
+        "name": "目标湿度"
+      },
+      "temperature": {
+        "name": "室内温度"
+      },
+      "mode": {
+        "name": "工作模式",
+        "state": {
+          "auto": "自动",
+          "comfort": "舒适",
+          "sleep": "睡眠",
+          "humidity_first": "湿度优先",
+          "wind_speed_first": "风速优先"
+        }
+      }
+    }
+  }
+}

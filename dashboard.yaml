@@ -1,0 +1,20 @@
+title: 352 Skin 加湿器
+views:
+  - title: 加湿器
+    path: skin-humidifier
+    icon: mdi:air-humidifier
+    cards:
+      - type: entities
+        title: 352 Skin 加湿器
+        show_header_toggle: false
+        entities:
+          - entity: binary_sensor.352_skin_jia_shi_qi_power_state
+            name: 电源状态
+          - entity: sensor.352_skin_jia_shi_qi_current_humidity
+            name: 当前湿度
+          - entity: sensor.352_skin_jia_shi_qi_target_humidity
+            name: 目标湿度
+          - entity: sensor.352_skin_jia_shi_qi_room_temperature
+            name: 室内温度
+          - entity: sensor.352_skin_jia_shi_qi_work_mode
+            name: 工作模式
