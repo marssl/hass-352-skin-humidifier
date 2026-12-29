@@ -11,7 +11,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import MAX_HUMIDITY, MIN_HUMIDITY, MODES
+from .const import DOMAIN, MAX_HUMIDITY, MIN_HUMIDITY, MODES
 from .coordinator import H70Coordinator
 from .entity import H70Entity
 
@@ -29,6 +29,7 @@ class SkinHumidifier(H70Entity, HumidifierEntity):
     """Control the H70 humidifier using reported device properties."""
 
     _attr_name = None
+    _attr_translation_key = "humidifier"
     _attr_device_class = HumidifierDeviceClass.HUMIDIFIER
     _attr_supported_features = HumidifierEntityFeature.MODES
     _attr_available_modes = list(MODES.values())
@@ -69,7 +70,11 @@ class SkinHumidifier(H70Entity, HumidifierEntity):
 
     async def async_set_mode(self, mode: str) -> None:
         if mode not in MODE_CODES:
-            raise HomeAssistantError("Unsupported H70 work mode")
+            raise HomeAssistantError(
+                "Unsupported H70 work mode",
+                translation_domain=DOMAIN,
+                translation_key="unsupported_mode",
+            )
         await self.coordinator.async_write(self.device_key, {"WorkMode": MODE_CODES[mode]})
 
     async def async_set_humidity(self, humidity: int) -> None:

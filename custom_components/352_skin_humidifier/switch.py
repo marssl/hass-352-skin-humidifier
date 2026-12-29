@@ -24,7 +24,7 @@ class H70Switch(H70Entity, SwitchEntity):
 
     def __init__(self, coordinator: H70Coordinator, key: str, prop: str) -> None:
         super().__init__(coordinator, key, prop)
-        self._attr_name = SWITCHES[prop]
+        self._attr_translation_key = SWITCHES[prop]
 
     @property
     def is_on(self):

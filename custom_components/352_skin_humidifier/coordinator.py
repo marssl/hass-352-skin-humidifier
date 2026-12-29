@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 from .api import CloudClient, CloudError, Device, InvalidAuth
 from .const import (
     BINARY_SENSORS,
+    DOMAIN,
     MAX_HUMIDITY,
     MAX_WIND_SPEED,
     MIN_HUMIDITY,
@@ -135,9 +136,17 @@ class H70Coordinator(DataUpdateCoordinator[dict[str, Snapshot | None]]):
                 or not WRITE_RANGES[name][0] <= value <= WRITE_RANGES[name][1]
                 for name, value in items.items()
             ):
-                raise HomeAssistantError("Unsupported H70 property or value")
+                raise HomeAssistantError(
+                    "Unsupported H70 property or value",
+                    translation_domain=DOMAIN,
+                    translation_key="unsupported_write",
+                )
             if not self.last_update_success or self.data.get(key) is None:
-                raise HomeAssistantError("H70 is unavailable")
+                raise HomeAssistantError(
+                    "H70 is unavailable",
+                    translation_domain=DOMAIN,
+                    translation_key="device_unavailable",
+                )
 
             device = self.devices[key]
             readback = None
@@ -154,6 +163,14 @@ class H70Coordinator(DataUpdateCoordinator[dict[str, Snapshot | None]]):
                         return
             except CloudError:
                 self.async_set_updated_data({**self.data, key: None})
-                raise HomeAssistantError("H70 write could not be confirmed") from None
+                raise HomeAssistantError(
+                    "H70 write could not be confirmed",
+                    translation_domain=DOMAIN,
+                    translation_key="write_unconfirmed",
+                ) from None
             self.async_set_updated_data({**self.data, key: readback})
-            raise HomeAssistantError("H70 did not report the requested values")
+            raise HomeAssistantError(
+                "H70 did not report the requested values",
+                translation_domain=DOMAIN,
+                translation_key="write_mismatch",
+            )

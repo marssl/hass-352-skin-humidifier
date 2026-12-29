@@ -1,0 +1,125 @@
+{
+  "title": "352 Skin 加湿器",
+  "config": {
+    "step": {
+      "user": {
+        "title": "352Life 账号",
+        "data": {
+          "phone_number": "手机号（11 位）",
+          "password": "密码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新连接 352Life 账号",
+        "data": {
+          "phone_number": "手机号（11 位）",
+          "password": "密码"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "请检查手机号和密码是否正确。",
+      "wrong_account": "请输入当前集成已绑定的手机号。",
+      "access_denied": "352Life 或飞燕平台拒绝了该请求。",
+      "cannot_connect": "无法连接到 352Life 或飞燕平台。",
+      "no_h70": "未找到已绑定的 H70 加湿器。"
+    },
+    "abort": {
+      "already_configured": "该 352Life 账号已配置。",
+      "reauth_successful": "352Life 账号已重新连接。"
+    }
+  },
+  "entity": {
+    "humidifier": {
+      "humidifier": {
+        "state_attributes": {
+          "mode": {
+            "state": {
+              "auto": "自动",
+              "comfort": "舒适",
+              "sleep": "睡眠",
+              "humidity_first": "湿度优先",
+              "wind_speed_first": "风速优先"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "wind_speed": {
+        "name": "风速"
+      }
+    },
+    "switch": {
+      "screen": {
+        "name": "屏幕显示"
+      },
+      "child_lock": {
+        "name": "童锁"
+      },
+      "air_drying": {
+        "name": "风干模式"
+      },
+      "standby_sensor": {
+        "name": "待机感应"
+      }
+    },
+    "binary_sensor": {
+      "water_shortage": {
+        "name": "缺水告警"
+      },
+      "filter_authenticity_error": {
+        "name": "滤网防伪异常"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "温度"
+      },
+      "relative_humidity": {
+        "name": "相对湿度"
+      },
+      "wifi_signal_strength": {
+        "name": "Wi-Fi 信号强度"
+      },
+      "filter_life_remaining": {
+        "name": "滤网剩余天数"
+      },
+      "filter_life_percentage": {
+        "name": "滤网剩余寿命"
+      },
+      "total_filter_life": {
+        "name": "滤网总寿命"
+      },
+      "total_humidification": {
+        "name": "累计加湿量"
+      },
+      "device_usage_time": {
+        "name": "累计使用时长"
+      },
+      "firmware_version": {
+        "name": "固件版本"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_mode": {
+      "message": "不支持的 H70 工作模式。"
+    },
+    "invalid_wind_speed": {
+      "message": "H70 风速需为 1 到 20 之间的整数。"
+    },
+    "unsupported_write": {
+      "message": "不支持的 H70 属性或数值。"
+    },
+    "device_unavailable": {
+      "message": "H70 当前不可用。"
+    },
+    "write_unconfirmed": {
+      "message": "无法确认 H70 写入结果。"
+    },
+    "write_mismatch": {
+      "message": "H70 未上报预期的目标状态。"
+    }
+  }
+}
