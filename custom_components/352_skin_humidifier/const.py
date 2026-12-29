@@ -1,27 +1,43 @@
-"""352 skin humidifier consts."""
-from enum import IntEnum, StrEnum
+"""Shared configuration and H70 property identifiers."""
 
+from homeassistant.const import Platform
 
-class HumidifierConf(StrEnum):
-    """352 skin humidifier entity config."""
+DOMAIN = "352_skin_humidifier"
+CONF_PHONE_NUMBER = "phone_number"
+TITLE = "352 Skin Humidifier"
+PLATFORMS = (Platform.HUMIDIFIER, Platform.NUMBER, Platform.SWITCH, Platform.SENSOR, Platform.BINARY_SENSOR)
 
-    NAME = "name"
-    DEVICE_ID = "device_id"
-    TOKEN = "token"
+MIN_HUMIDITY = 30
+MAX_HUMIDITY = 85
+MIN_WIND_SPEED = 1
+MAX_WIND_SPEED = 20
 
+MODES = {
+    1: "auto",
+    2: "comfort",
+    3: "sleep",
+    4: "Humidity First",
+    5: "Wind Speed First",
+}
 
-class HumidifierMode(StrEnum):
-    """352 skin humidifier mode."""
-
-    AUTO = "auto"
-    COMFORT = "comfort"
-    SLEEP = "sleep"
-    HUMIDITY_FIRST = "Humidity First"
-    WIND_SPEED_FIRST = "Wind Speed First"
-
-
-class HumidityLimit(IntEnum):
-    """Humidity limit of the 352 skin humidifier."""
-
-    MIN = 30
-    MAX = 85
+SWITCHES = {
+    "ScreenSwitch": "Screen",
+    "ChildLockSwitch": "Child lock",
+    "AirDringMode": "Air drying",
+    "StandbySensorSwitch": "Standby sensor",
+}
+BINARY_SENSORS = {
+    "WaterShortage": "Water shortage",
+    "FilterFakeError_1": "Filter authenticity error",
+}
+NUMERIC_SENSORS = {
+    "CurrentTemperature": "Temperature",
+    "RelativeHumidity": "Relative humidity",
+    "WiFI_RSSI": "Wi-Fi signal strength",
+    "FilterLifeTimeDays_1": "Filter life remaining",
+    "FilterLifeTimePercent_1": "Filter life percentage",
+    "FilterLifeTimeTotal_1": "Total filter life",
+    "TotalHumidification": "Total humidification",
+    "DeviceUsedTime": "Device usage time",
+}
+DOMAIN_HANDOFF = f"{DOMAIN}.setup_grants"

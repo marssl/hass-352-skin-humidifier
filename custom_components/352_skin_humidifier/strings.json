@@ -1,0 +1,25 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "352Life account",
+        "data": {"phone_number": "Phone number (11 digits)", "password": "Password"}
+      },
+      "reauth_confirm": {
+        "title": "Reconnect the 352Life account",
+        "data": {"phone_number": "Phone number (11 digits)", "password": "Password"}
+      }
+    },
+    "error": {
+      "invalid_auth": "Check the phone number and password.",
+      "wrong_account": "Enter the phone number already associated with this integration.",
+      "access_denied": "352Life or Feiyan refused the request.",
+      "cannot_connect": "Unable to connect to 352Life or Feiyan.",
+      "no_h70": "No bound H70 humidifier was found."
+    },
+    "abort": {
+      "already_configured": "This 352Life account is already configured.",
+      "reauth_successful": "The 352Life account was reconnected."
+    }
+  }
+}

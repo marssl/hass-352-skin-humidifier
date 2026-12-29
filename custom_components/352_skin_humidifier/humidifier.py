@@ -1,112 +1,76 @@
-"""Platform for 352 skin humidifier integration."""
-from __future__ import annotations
+"""H70 power, current humidity, target humidity and work mode."""
 
 from homeassistant.components.humidifier import (
+    HumidifierAction,
+    HumidifierDeviceClass,
     HumidifierEntity,
     HumidifierEntityFeature,
 )
-from homeassistant.components.humidifier.const import HumidifierAction
-from homeassistant.core import HomeAssistant, callback
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
-from homeassistant.helpers.typing import ConfigType, DiscoveryInfoType
-from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
-from .api import DeviceStatusResponse, SkinHumidifierCoordinator
-from .const import HumidifierConf, HumidifierMode, HumidityLimit
+from .const import MAX_HUMIDITY, MIN_HUMIDITY, MODES
+from .coordinator import H70Coordinator
+from .entity import H70Entity
 
-
-async def async_setup_platform(
-    hass: HomeAssistant,
-    config: ConfigType,
-    add_entities: AddEntitiesCallback,
-    discovery_info: DiscoveryInfoType,
-):
-    """Async setup entity."""
-    name = config[HumidifierConf.NAME]
-    device_id = config[HumidifierConf.DEVICE_ID]
-    token = config[HumidifierConf.TOKEN]
-    coordinator = SkinHumidifierCoordinator(hass, device_id=device_id, token=token)
-    await coordinator.async_config_entry_first_refresh()
-    add_entities([SkinHumidifier(coordinator, name)])
+MODE_CODES = {mode: code for code, mode in MODES.items()}
 
 
-class SkinHumidifier(CoordinatorEntity, HumidifierEntity):
-    """352 skin humidifier entity."""
+async def async_setup_entry(
+    hass: HomeAssistant, entry: ConfigEntry[H70Coordinator], add_entities: AddEntitiesCallback
+) -> None:
+    coordinator = entry.runtime_data
+    add_entities(SkinHumidifier(coordinator, key, "PowerSwitch") for key in coordinator.devices)
 
-    _attr_has_entity_name = True
 
-    def __init__(self, coordinator, name) -> None:
-        """Initialize entity."""
-        super().__init__(coordinator)
-        self._attr_is_on = False
-        self._attr_name = name
-        self._attr_supported_features = HumidifierEntityFeature(1)
-        self._attr_available_modes = [
-            HumidifierMode.AUTO,
-            HumidifierMode.COMFORT,
-            HumidifierMode.SLEEP,
-            HumidifierMode.HUMIDITY_FIRST,
-            HumidifierMode.WIND_SPEED_FIRST,
-        ]
-        self._attr_mode = None
-        self._attr_action = HumidifierAction.OFF
-        self._attr_current_humidity = None
-        self._attr_target_humidity = None
-        self._attr_current_temperature = None
+class SkinHumidifier(H70Entity, HumidifierEntity):
+    """Control the H70 humidifier using reported device properties."""
 
-    @callback
-    def _handle_coordinator_update(self) -> None:
-        """Handle updated data from the coordinator."""
-        device: DeviceStatusResponse = self.coordinator.data
-        device_property = device.data["property"]
-        self._attr_is_on = bool(device_property["PowerSwitch"]["value"])
-        self._attr_current_humidity = device_property["RelativeHumidity"]["value"]
-        self._attr_target_humidity = device_property["targetHumidity"]["value"]
-        # 1: Auto, 2: Comfort, 3: Sleep, 4: Humidity First, 5: Wind speed first
-        self._attr_mode = self.available_modes[device_property["WorkMode"]["value"] - 1]
-        self._attr_current_temperature = device_property["CurrentTemperature"]["value"]
-        self.async_write_ha_state()
+    _attr_name = None
+    _attr_device_class = HumidifierDeviceClass.HUMIDIFIER
+    _attr_supported_features = HumidifierEntityFeature.MODES
+    _attr_available_modes = list(MODES.values())
+    _attr_min_humidity = MIN_HUMIDITY
+    _attr_max_humidity = MAX_HUMIDITY
 
     @property
-    def name(self):
-        """Entity name."""
-        return self._attr_name
+    def is_on(self):
+        return self.property_value()
 
     @property
-    def min_humidity(self):
-        """Return the minimum humidity."""
-        return HumidityLimit.MIN
+    def current_humidity(self):
+        return self.property_value("RelativeHumidity")
 
     @property
-    def max_humidity(self):
-        """Return the maximum humidity."""
-        return HumidityLimit.MAX
+    def target_humidity(self):
+        return self.property_value("SetHumidity")
 
-    def turn_on(self):
-        """Turn the entity on."""
-        self._attr_is_on = True
-
-    def turn_off(self):
-        """Turn the entity off."""
-        self._attr_is_on = False
-
-    def set_mode(self, mode):
-        """Set new mode."""
-        self._attr_mode = mode
-
-    def set_humidity(self, humidity: int):
-        """Set new target humidity."""
-        self._attr_target_humidity = humidity
+    @property
+    def mode(self):
+        return MODES.get(self.property_value("WorkMode"))
 
     @property
     def action(self):
-        """Return current status."""
-        if self._attr_is_on:
-            return HumidifierAction.HUMIDIFYING
-        else:
+        if self.is_on is False:
             return HumidifierAction.OFF
+        if self.is_on is True:
+            if self.property_value("WaterShortage") is True:
+                return HumidifierAction.IDLE
+            return HumidifierAction.HUMIDIFYING
+        return None
 
-    @property
-    def extra_state_attributes(self):
-        """Return entity specific state attributes."""
-        return {"current_temperature": self._attr_current_temperature}
+    async def async_turn_on(self, **kwargs) -> None:
+        await self.coordinator.async_write(self.device_key, {"PowerSwitch": 1})
+
+    async def async_turn_off(self, **kwargs) -> None:
+        await self.coordinator.async_write(self.device_key, {"PowerSwitch": 0})
+
+    async def async_set_mode(self, mode: str) -> None:
+        if mode not in MODE_CODES:
+            raise HomeAssistantError("Unsupported H70 work mode")
+        await self.coordinator.async_write(self.device_key, {"WorkMode": MODE_CODES[mode]})
+
+    async def async_set_humidity(self, humidity: int) -> None:
+        await self.coordinator.async_write(self.device_key, {"SetHumidity": humidity})
