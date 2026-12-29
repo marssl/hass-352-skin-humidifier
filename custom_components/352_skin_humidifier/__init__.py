@@ -5,12 +5,14 @@ from homeassistant.const import CONF_PASSWORD
 from homeassistant.core import HomeAssistant
 
 from .api import CloudClient, new_session
-from .const import CONF_PHONE_NUMBER, DOMAIN_HANDOFF, PLATFORMS
+from .const import CONF_PHONE_NUMBER, DOMAIN_HANDOFF, PLATFORMS, TITLE, TITLE_ZH
 from .coordinator import H70Coordinator
 
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry[H70Coordinator]) -> bool:
     """Use the grant already established by the config flow when available."""
+    if hass.config.language.startswith("zh") and entry.title == TITLE:
+        hass.config_entries.async_update_entry(entry, title=TITLE_ZH)
     session = new_session()
     entry.async_on_unload(session.close)
     grant = None

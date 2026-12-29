@@ -10,7 +10,7 @@ from .const import NUMERIC_SENSORS
 from .coordinator import H70Coordinator
 from .entity import H70Entity
 
-SENSORS = {**NUMERIC_SENSORS, "HardwareFirmwareVersion": "Firmware version"}
+SENSORS = {**NUMERIC_SENSORS, "HardwareFirmwareVersion": "firmware_version"}
 UNITS = {
     "CurrentTemperature": (SensorDeviceClass.TEMPERATURE, UnitOfTemperature.CELSIUS),
     "RelativeHumidity": (SensorDeviceClass.HUMIDITY, PERCENTAGE),
@@ -34,7 +34,7 @@ class H70Sensor(H70Entity, SensorEntity):
 
     def __init__(self, coordinator: H70Coordinator, key: str, prop: str) -> None:
         super().__init__(coordinator, key, prop)
-        self._attr_name = SENSORS[prop]
+        self._attr_translation_key = SENSORS[prop]
         self._attr_device_class, self._attr_native_unit_of_measurement = UNITS.get(prop, (None, None))
 
     @property

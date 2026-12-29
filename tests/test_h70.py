@@ -16,7 +16,7 @@ from homeassistant.bootstrap import async_from_config_dict
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
-from homeassistant.helpers import device_registry, entity_registry
+from homeassistant.helpers import device_registry, entity_registry, translation
 import aiohttp
 
 api = import_module("custom_components.352_skin_humidifier.api")
@@ -519,3 +519,88 @@ class HomeAssistantTests(OfflineCase):
         self.cloud.online = True
         await runtime.async_refresh()
         self.assertIsNotNone(runtime.data[key])
+
+    async def test_chinese_localization_for_config_controls_and_sensors(self):
+        self.hass.config.language = "zh-Hans"
+        entry = await self.load_entry()
+        self.assertEqual(entry.title, const.TITLE_ZH)
+
+        self.hass.config_entries.async_update_entry(entry, title=const.TITLE)
+        self.assertTrue(await self.hass.config_entries.async_reload(entry.entry_id))
+        await self.hass.async_block_till_done()
+        self.assertEqual(entry.title, const.TITLE_ZH)
+
+        config_tr = await translation.async_get_translations(
+            self.hass, "zh-Hans", "config", {const.DOMAIN}
+        )
+        self.assertEqual(
+            config_tr[f"component.{const.DOMAIN}.config.step.user.title"], "352Life 账号"
+        )
+        self.assertEqual(
+            config_tr[f"component.{const.DOMAIN}.config.step.user.data.phone_number"],
+            "手机号（11 位）",
+        )
+        self.assertEqual(
+            config_tr[f"component.{const.DOMAIN}.config.step.user.data.password"], "密码"
+        )
+        self.assertEqual(
+            config_tr[f"component.{const.DOMAIN}.config.error.invalid_auth"],
+            "请检查手机号和密码是否正确。",
+        )
+
+        title_tr = await translation.async_get_translations(
+            self.hass, "zh-Hans", "title", {const.DOMAIN}
+        )
+        self.assertEqual(title_tr[f"component.{const.DOMAIN}.title"], const.TITLE_ZH)
+
+        entity_tr = await translation.async_get_translations(
+            self.hass, "zh-Hans", "entity", {const.DOMAIN}
+        )
+        for mode, expected in {
+            "auto": "自动",
+            "comfort": "舒适",
+            "sleep": "睡眠",
+            "humidity_first": "湿度优先",
+            "wind_speed_first": "风速优先",
+        }.items():
+            key = f"component.{const.DOMAIN}.entity.humidifier.humidifier.state_attributes.mode.state.{mode}"
+            self.assertEqual(entity_tr[key], expected)
+
+        entities = entity_registry.async_entries_for_config_entry(
+            entity_registry.async_get(self.hass), entry.entry_id
+        )
+        by_prop = {item.unique_id.split("_", 1)[1]: item for item in entities}
+        self.assertEqual(by_prop["WindSpeed"].entity_id, "number.352_h70_wind_speed")
+        self.assertEqual(by_prop["ScreenSwitch"].entity_id, "switch.352_h70_screen")
+
+        expected_names = {
+            "PowerSwitch": "352 H70",
+            "WindSpeed": "352 H70 风速",
+            "ScreenSwitch": "352 H70 屏幕显示",
+            "ChildLockSwitch": "352 H70 童锁",
+            "AirDringMode": "352 H70 风干模式",
+            "StandbySensorSwitch": "352 H70 待机感应",
+            "WaterShortage": "352 H70 缺水告警",
+            "FilterFakeError_1": "352 H70 滤网防伪异常",
+            "CurrentTemperature": "352 H70 温度",
+            "RelativeHumidity": "352 H70 相对湿度",
+            "WiFI_RSSI": "352 H70 Wi-Fi 信号强度",
+            "FilterLifeTimeDays_1": "352 H70 滤网剩余天数",
+            "FilterLifeTimePercent_1": "352 H70 滤网剩余寿命",
+            "FilterLifeTimeTotal_1": "352 H70 滤网总寿命",
+            "TotalHumidification": "352 H70 累计加湿量",
+            "DeviceUsedTime": "352 H70 累计使用时长",
+            "HardwareFirmwareVersion": "352 H70 固件版本",
+        }
+        for prop, expected_friendly in expected_names.items():
+            state = self.hass.states.get(by_prop[prop].entity_id)
+            self.assertIsNotNone(state)
+            self.assertEqual(state.attributes["friendly_name"], expected_friendly)
+
+        exc_tr = await translation.async_get_translations(
+            self.hass, "zh-Hans", "exceptions", {const.DOMAIN}
+        )
+        self.assertEqual(
+            exc_tr[f"component.{const.DOMAIN}.exceptions.write_mismatch.message"],
+            "H70 未上报预期的目标状态。",
+        )

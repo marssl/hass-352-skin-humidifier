@@ -28,7 +28,7 @@ class H70BinarySensor(H70Entity, BinarySensorEntity):
 
     def __init__(self, coordinator: H70Coordinator, key: str, prop: str) -> None:
         super().__init__(coordinator, key, prop)
-        self._attr_name = BINARY_SENSORS[prop]
+        self._attr_translation_key = BINARY_SENSORS[prop]
 
     @property
     def is_on(self):

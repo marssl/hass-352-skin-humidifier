@@ -1,13 +1,20 @@
 {
+  "title": "352 Skin Humidifier",
   "config": {
     "step": {
       "user": {
         "title": "352Life account",
-        "data": {"phone_number": "Phone number (11 digits)", "password": "Password"}
+        "data": {
+          "phone_number": "Phone number (11 digits)",
+          "password": "Password"
+        }
       },
       "reauth_confirm": {
         "title": "Reconnect the 352Life account",
-        "data": {"phone_number": "Phone number (11 digits)", "password": "Password"}
+        "data": {
+          "phone_number": "Phone number (11 digits)",
+          "password": "Password"
+        }
       }
     },
     "error": {
@@ -20,6 +27,99 @@
     "abort": {
       "already_configured": "This 352Life account is already configured.",
       "reauth_successful": "The 352Life account was reconnected."
+    }
+  },
+  "entity": {
+    "humidifier": {
+      "humidifier": {
+        "state_attributes": {
+          "mode": {
+            "state": {
+              "auto": "Auto",
+              "comfort": "Comfort",
+              "sleep": "Sleep",
+              "humidity_first": "Humidity first",
+              "wind_speed_first": "Wind speed first"
+            }
+          }
+        }
+      }
+    },
+    "number": {
+      "wind_speed": {
+        "name": "Wind speed"
+      }
+    },
+    "switch": {
+      "screen": {
+        "name": "Screen"
+      },
+      "child_lock": {
+        "name": "Child lock"
+      },
+      "air_drying": {
+        "name": "Air drying"
+      },
+      "standby_sensor": {
+        "name": "Standby sensor"
+      }
+    },
+    "binary_sensor": {
+      "water_shortage": {
+        "name": "Water shortage"
+      },
+      "filter_authenticity_error": {
+        "name": "Filter authenticity error"
+      }
+    },
+    "sensor": {
+      "temperature": {
+        "name": "Temperature"
+      },
+      "relative_humidity": {
+        "name": "Relative humidity"
+      },
+      "wifi_signal_strength": {
+        "name": "Wi-Fi signal strength"
+      },
+      "filter_life_remaining": {
+        "name": "Filter life remaining"
+      },
+      "filter_life_percentage": {
+        "name": "Filter life percentage"
+      },
+      "total_filter_life": {
+        "name": "Total filter life"
+      },
+      "total_humidification": {
+        "name": "Total humidification"
+      },
+      "device_usage_time": {
+        "name": "Device usage time"
+      },
+      "firmware_version": {
+        "name": "Firmware version"
+      }
+    }
+  },
+  "exceptions": {
+    "unsupported_mode": {
+      "message": "Unsupported H70 work mode."
+    },
+    "invalid_wind_speed": {
+      "message": "H70 wind speed requires a whole number from 1 to 20."
+    },
+    "unsupported_write": {
+      "message": "Unsupported H70 property or value."
+    },
+    "device_unavailable": {
+      "message": "H70 is unavailable."
+    },
+    "write_unconfirmed": {
+      "message": "H70 write could not be confirmed."
+    },
+    "write_mismatch": {
+      "message": "H70 did not report the requested values."
     }
   }
 }

@@ -9,7 +9,7 @@ from homeassistant.const import CONF_PASSWORD
 from homeassistant.helpers.selector import TextSelector, TextSelectorType
 
 from .api import AccessDenied, CloudClient, CloudError, InvalidAuth, new_session, valid_account
-from .const import CONF_PHONE_NUMBER, DOMAIN, DOMAIN_HANDOFF, TITLE
+from .const import CONF_PHONE_NUMBER, DOMAIN, DOMAIN_HANDOFF, TITLE, TITLE_ZH
 
 SCHEMA = vol.Schema({
     vol.Required(CONF_PHONE_NUMBER): TextSelector({"type": TextSelectorType.TEL}),
@@ -76,7 +76,8 @@ class SkinHumidifierConfigFlow(ConfigFlow, domain=DOMAIN):
         grants[key] = (client.grant, self.hass.loop.call_later(60, grants.pop, key, None))
         if entry is not None:
             return self.async_update_reload_and_abort(entry, data_updates=data)
-        return self.async_create_entry(title=TITLE, data=data)
+        title = TITLE_ZH if self.hass.config.language.startswith("zh") else TITLE
+        return self.async_create_entry(title=title, data=data)
 
     async def async_step_user(self, user_input: dict | None = None) -> ConfigFlowResult:
         return await self._async_login(user_input)
